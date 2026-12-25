@@ -38,6 +38,28 @@ class Program
                 .AddTransient<ConsoleMenu>()
                 .BuildServiceProvider();
 
+            if (Environment.GetEnvironmentVariable("DBAUTOMATE_RUN_SCHEDULED") == "1")
+            {
+                var serviceName = Environment.GetEnvironmentVariable("DBAUTOMATE_SERVICE_NAME");
+                if (!string.IsNullOrWhiteSpace(serviceName))
+                {
+                    var backupService = serviceProvider.GetRequiredService<IBackupService>();
+                    var retention = serviceProvider.GetRequiredService<IBackupRetentionManager>();
+                    var configRepo = serviceProvider.GetRequiredService<IDatabaseConfigRepository>();
+                    var config = configRepo.Get(serviceName);
+
+                    string? dbName = Environment.GetEnvironmentVariable("DBAUTOMATE_DATABASE_NAME");
+                    bool compress = Environment.GetEnvironmentVariable("DBAUTOMATE_COMPRESS") != "0";
+
+                    var result = await backupService.CreateBackupAsync(serviceName, string.IsNullOrWhiteSpace(dbName) ? null : dbName, compress);
+                    if (result.Success && config != null && config.RetentionCount > 0)
+                    {
+                        await retention.CleanupAsync(BackupService.GetBackupDirectory(), $"backup_{serviceName}", config.RetentionCount);
+                    }
+                    return result.Success ? 0 : 1;
+                }
+            }
+
             var autoDiscovery = serviceProvider.GetRequiredService<ITemplateAutoDiscoveryService>();
             await autoDiscovery.AutoDiscoverAsync();
 

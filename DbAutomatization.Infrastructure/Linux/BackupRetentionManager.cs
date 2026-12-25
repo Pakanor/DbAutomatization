@@ -15,7 +15,7 @@ public class BackupRetentionManager : IBackupRetentionManager
         if (retentionCount <= 0 || !Directory.Exists(backupDirectory))
             return Task.CompletedTask;
 
-        var files = Directory.GetFiles(backupDirectory, $"{filePrefix}*")
+        var files = Directory.GetFiles(backupDirectory, $"{filePrefix}_*")
             .Select(f => new FileInfo(f))
             .OrderByDescending(f => f.LastWriteTime)
             .ToList();

@@ -51,7 +51,7 @@ public class RestoreService : IRestoreService
         {
             return await _process.ExecuteAsync(
                 finalArgs[0], finalArgs[1..],
-                timeoutSeconds: 300,
+                timeoutSeconds: 86400,
                 cancellationToken: cancellationToken);
         }
 
@@ -71,13 +71,13 @@ public class RestoreService : IRestoreService
             await using var gzipStream = new GZipStream(fileStream, CompressionMode.Decompress, leaveOpen: false);
             return await _process.ExecuteWithStdinStreamAsync(
                 finalArgs[0], finalArgs[1..], gzipStream,
-                timeoutSeconds: 300,
+                timeoutSeconds: 86400,
                 cancellationToken: cancellationToken);
         }
 
         return await _process.ExecuteWithStdinFileAsync(
             finalArgs[0], finalArgs[1..], filePath,
-            timeoutSeconds: 300,
+            timeoutSeconds: 86400,
             cancellationToken: cancellationToken);
     }
 
