@@ -48,8 +48,8 @@ DbAutomatization is a C# console application that discovers installed database e
 No .NET SDK or runtime required. Downloads the self-contained Linux x64 binary directly from GitHub Releases:
 
 ```bash
-# 1. Download binary to system path (Replace <username> with your GitHub username)
-sudo curl -L [https://github.com/](https://github.com/)<username>/DbAutomatization/releases/download/v1.0.0/dbautomate -o /usr/local/bin/dbautomate
+# 1. Download binary to system path (Replace Pakanor with your GitHub username)
+sudo curl -L [https://github.com/Pakanor/DbAutomatization/releases/download/v1.0.0/dbautomate -o /usr/local/bin/dbautomate
 
 # 2. Grant execution permissions
 sudo chmod +x /usr/local/bin/dbautomate

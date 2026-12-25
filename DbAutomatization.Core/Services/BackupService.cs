@@ -111,7 +111,12 @@ public class BackupService : IBackupService
 
         if (result.Success)
         {
-            try { File.SetUnixFileMode(fullPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead); } catch { }
+            try { File.SetUnixFileMode(fullPath, UnixFileMode.UserRead | UnixFileMode.UserWrite); } catch { }
+        }
+
+        if (!result.Success && File.Exists(fullPath))
+        {
+            try { File.Delete(fullPath); } catch { }
         }
 
         if (result.Success && config.RetentionCount > 0)

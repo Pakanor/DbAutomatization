@@ -35,7 +35,7 @@ public class BackupScheduler : IBackupScheduler
         string serviceNameSystemd = $"{timerName}.service";
         string timerNameSystemd = $"{timerName}.timer";
 
-        string serviceContent = GenerateServiceFile(binaryPath);
+        string serviceContent = GenerateServiceFile(binaryPath, serviceName, schedule);
         string timerContent = GenerateTimerFile(schedule);
 
         try
@@ -168,8 +168,10 @@ public class BackupScheduler : IBackupScheduler
         return fullPath;
     }
 
-    private string GenerateServiceFile(string binaryPath)
+    private string GenerateServiceFile(string binaryPath, string serviceName, ScheduleConfig schedule)
     {
+        string dbEnv = string.IsNullOrEmpty(schedule.DatabaseName) ? "" : $"\nEnvironment=DBAUTOMATE_DATABASE_NAME={schedule.DatabaseName}";
+        string compressEnv = $"\nEnvironment=DBAUTOMATE_COMPRESS={(schedule.Compress ? "1" : "0")}";
         return $@"[Unit]
 Description=DbAutomatization Scheduled Backup
 After=network.target
@@ -178,6 +180,7 @@ After=network.target
 Type=oneshot
 ExecStart={binaryPath}
 Environment=DBAUTOMATE_RUN_SCHEDULED=1
+Environment=DBAUTOMATE_SERVICE_NAME={serviceName}{dbEnv}{compressEnv}
 User=root
 StandardOutput=journal
 StandardError=journal
@@ -190,7 +193,7 @@ WantedBy=multi-user.target";
     {
         string onCalendar = schedule.Type switch
         {
-            "interval" => $"*:0/{schedule.IntervalHours}:00",
+            "interval" => $"0/{schedule.IntervalHours}:00:00",
             "daily" => $"{schedule.DailyTime}:00",
             _ => throw new DatabaseConfigurationException("Nieobsługiwany typ harmonogramu.")
         };
